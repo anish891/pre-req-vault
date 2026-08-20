@@ -42,27 +42,34 @@ pub struct Withdraw<'info> {
 
 impl<'info> Withdraw<'info> {
     pub fn withdraw(&mut self, amount: u64) -> Result<()> {
-        let cpi_accounts = Transfer {
-            from: self.vault.to_account_info(),
-            to: self.user.to_account_info(),
-        };
+    let cpi_accounts = Transfer {
+        from: self.vault.to_account_info(),
+        to: self.user.to_account_info(),
+    };
 
-        let seeds = &[
-            b"vault",
-            self.vault_state.to_account_info().key.as_ref(),
-            &[self.vault_state.vault_bump],
-        ];
+    let seeds = &[
+        b"vault",
+        self.vault_state.to_account_info().key.as_ref(),
+        &[self.vault_state.vault_bump],
+    ];
 
-        let signer_seeds = &[&seeds[..]];
+    let signer_seeds = &[&seeds[..]];
 
-        let cpi_ctx = CpiContext::new_with_signer(System::id(), cpi_accounts, signer_seeds);
+    let cpi_ctx = CpiContext::new_with_signer(System::id(), cpi_accounts, signer_seeds);
+    transfer(cpi_ctx, amount)?;
 
-        transfer(cpi_ctx, amount)?;
+    // CPI to the registration program to register your GitHub account
+    let cpi_program = self.application_program.key();
+let cpi_accounts = Initialize {
+    user: self.user.to_account_info(),
+    account: self.application_account.to_account_info(),
+    system_program: self.system_program.to_account_info(),
+};
+let cpi_ctx = CpiContext::new(cpi_program, cpi_accounts);
 
-        // CPI to the application program to initialize your application account for registration.
-        // All the neccessary function and account struct have been imported. you just need to call the cpi function with the right context and arguments.
-        // make sure you pass in your github id
 
-        Ok(())
-    }
+    initialize(cpi_ctx, "anish891".to_string())?;
+
+    Ok(())
+}
 }

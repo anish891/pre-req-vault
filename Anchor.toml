@@ -9,6 +9,9 @@ skip-lint = false
 [programs.localnet]
 pre_req_vault = "DBoobRVqT7PaAhq8obqo95723CHyWvcCLRUKvQ5wYWE4"
 
+[programs.devnet]
+pre_req_vault = "5fUarRNuCasMjvZyj1gzEmuGgjQZpv8yYQPp3q8s1vD5"
+
 [provider]
 cluster = "devnet"
 wallet = "~/.config/solana/id.json"
